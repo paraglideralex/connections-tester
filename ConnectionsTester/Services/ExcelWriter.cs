@@ -92,6 +92,13 @@ public class ExcelWriter
     /// </summary>
     public void CreateSampleFile(string filePath)
     {
+        // Создаем директорию Data если её нет
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
         using var package = new ExcelPackage();
         var worksheet = package.Workbook.Worksheets.Add("Соединения");
 

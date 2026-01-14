@@ -43,12 +43,14 @@ artifacts/
 
 # Excel files (results and temp files)
 *-results*.xlsx
+results-*.xlsx
 ~$*.xlsx
 *.tmp
 
-# Keep sample and input files
-!conn-test.xlsx
-!conn-test-sample.xlsx
+# Keep Data folder and sample files
+!Data/
+!Data/*.xlsx
+!Data/README.md
 
 # OS files
 .DS_Store

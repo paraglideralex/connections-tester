@@ -18,7 +18,7 @@ class Program
         // Проверяем команду create-sample
         if (args.Length > 0 && args[0] == "create-sample")
         {
-            var fileName = args.Length > 1 ? args[1] : "conn-test-sample.xlsx";
+            var fileName = args.Length > 1 ? args[1] : "Data/conn-test-sample.xlsx";
             CreateSampleFile(fileName);
             return 0;
         }
@@ -100,7 +100,7 @@ class Program
             Console.WriteLine($"\n✅ Пример файла создан: {file}");
             Console.WriteLine("\nТеперь вы можете:");
             Console.WriteLine($"  1. Отредактировать файл {file}");
-            Console.WriteLine($"  2. Указать его в appsettings.json (InputFile)");
+            Console.WriteLine($"  2. Указать путь в appsettings.json: \"InputFile\": \"{file}\"");
             Console.WriteLine($"  3. Запустить: dotnet run\n");
         }
         catch (Exception ex)
