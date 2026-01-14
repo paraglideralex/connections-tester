@@ -1,24 +1,10 @@
-using OfficeOpenXml;
+using ClosedXML.Excel;
 using ConnectionsTester.Models;
 
 namespace ConnectionsTester.Services;
 
-/// <summary>
-/// Сервис для чтения данных о соединениях из Excel файла
-/// </summary>
 public class ExcelReader
 {
-    public ExcelReader()
-    {
-        // Установка контекста лицензии для EPPlus
-        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-    }
-
-    /// <summary>
-    /// Читает информацию о соединениях из Excel файла
-    /// </summary>
-    /// <param name="filePath">Путь к Excel файлу</param>
-    /// <returns>Список соединений для тестирования</returns>
     public List<ConnectionInfo> ReadConnections(string filePath)
     {
         if (!File.Exists(filePath))
@@ -28,25 +14,23 @@ public class ExcelReader
 
         var connections = new List<ConnectionInfo>();
 
-        using var package = new ExcelPackage(new FileInfo(filePath));
-        var worksheet = package.Workbook.Worksheets.FirstOrDefault();
+        using var workbook = new XLWorkbook(filePath);
+        var worksheet = workbook.Worksheets.FirstOrDefault();
 
         if (worksheet == null)
         {
             throw new InvalidOperationException("Excel файл не содержит листов");
         }
 
-        var rowCount = worksheet.Dimension?.Rows ?? 0;
+        var lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
         
-        // Начинаем со второй строки (первая - заголовки)
-        for (int row = 2; row <= rowCount; row++)
+        for (int row = 2; row <= lastRow; row++)
         {
-            var ipAddress = worksheet.Cells[row, 1].Value?.ToString()?.Trim();
-            var portValue = worksheet.Cells[row, 2].Value?.ToString()?.Trim();
-            var hostName = worksheet.Cells[row, 3].Value?.ToString()?.Trim();
-            var description = worksheet.Cells[row, 4].Value?.ToString()?.Trim();
+            var ipAddress = worksheet.Cell(row, 1).Value.ToString()?.Trim();
+            var portValue = worksheet.Cell(row, 2).Value.ToString()?.Trim();
+            var hostName = worksheet.Cell(row, 3).Value.ToString()?.Trim();
+            var description = worksheet.Cell(row, 4).Value.ToString()?.Trim();
 
-            // Пропускаем пустые строки
             if (string.IsNullOrEmpty(ipAddress) && string.IsNullOrEmpty(hostName))
             {
                 continue;

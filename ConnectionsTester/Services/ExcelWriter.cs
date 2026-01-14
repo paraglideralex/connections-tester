@@ -1,32 +1,15 @@
-using OfficeOpenXml;
-using OfficeOpenXml.Style;
+using ClosedXML.Excel;
 using ConnectionsTester.Models;
-using System.Drawing;
 
 namespace ConnectionsTester.Services;
 
-/// <summary>
-/// Сервис для записи результатов тестирования в Excel файл
-/// </summary>
 public class ExcelWriter
 {
-    public ExcelWriter()
-    {
-        // Установка контекста лицензии для EPPlus
-        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-    }
-
-    /// <summary>
-    /// Сохраняет результаты тестирования в Excel файл
-    /// </summary>
-    /// <param name="results">Результаты тестирования</param>
-    /// <param name="filePath">Путь к выходному файлу</param>
     public void WriteResults(List<TestResult> results, string filePath)
     {
-        using var package = new ExcelPackage();
-        var worksheet = package.Workbook.Worksheets.Add("Результаты тестирования");
+        using var workbook = new XLWorkbook();
+        var worksheet = workbook.Worksheets.Add("Результаты тестирования");
 
-        // Заголовки
         var headers = new[] 
         { 
             "IP Адрес", 
@@ -41,84 +24,69 @@ public class ExcelWriter
 
         for (int i = 0; i < headers.Length; i++)
         {
-            var cell = worksheet.Cells[1, i + 1];
+            var cell = worksheet.Cell(1, i + 1);
             cell.Value = headers[i];
             cell.Style.Font.Bold = true;
-            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-            cell.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
-            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+            cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+            cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
         }
 
-        // Данные
         for (int i = 0; i < results.Count; i++)
         {
             var result = results[i];
             var row = i + 2;
 
-            worksheet.Cells[row, 1].Value = result.Connection.IpAddress ?? "";
-            worksheet.Cells[row, 2].Value = result.Connection.Port;
-            worksheet.Cells[row, 3].Value = result.Connection.HostName ?? "";
-            worksheet.Cells[row, 4].Value = result.Connection.Description ?? "";
-            worksheet.Cells[row, 5].Value = result.Success ? "Успешно" : "Ошибка";
-            worksheet.Cells[row, 6].Value = result.Success ? result.ResponseTimeMs : (object)"";
-            worksheet.Cells[row, 7].Value = result.ErrorMessage ?? "";
-            worksheet.Cells[row, 8].Value = result.TestTime.ToString("yyyy-MM-dd HH:mm:ss");
+            worksheet.Cell(row, 1).Value = result.Connection.IpAddress ?? "";
+            worksheet.Cell(row, 2).Value = result.Connection.Port;
+            worksheet.Cell(row, 3).Value = result.Connection.HostName ?? "";
+            worksheet.Cell(row, 4).Value = result.Connection.Description ?? "";
+            worksheet.Cell(row, 5).Value = result.Success ? "Успешно" : "Ошибка";
+            worksheet.Cell(row, 6).Value = result.Success ? result.ResponseTimeMs : "";
+            worksheet.Cell(row, 7).Value = result.ErrorMessage ?? "";
+            worksheet.Cell(row, 8).Value = result.TestTime.ToString("yyyy-MM-dd HH:mm:ss");
 
-            // Цветовая индикация статуса
-            var statusCell = worksheet.Cells[row, 5];
-            statusCell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-            statusCell.Style.Fill.BackgroundColor.SetColor(
-                result.Success ? Color.LightGreen : Color.LightCoral);
+            var statusCell = worksheet.Cell(row, 5);
+            statusCell.Style.Fill.BackgroundColor = result.Success 
+                ? XLColor.LightGreen 
+                : XLColor.LightCoral;
             
-            // Обводка для всех ячеек строки
             for (int col = 1; col <= headers.Length; col++)
             {
-                worksheet.Cells[row, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                worksheet.Cell(row, col).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             }
         }
 
-        // Автоподбор ширины столбцов
-        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Columns().AdjustToContents();
 
-        // Сохранение файла
-        var fileInfo = new FileInfo(filePath);
-        package.SaveAs(fileInfo);
+        workbook.SaveAs(filePath);
 
         Console.WriteLine($"\n✓ Результаты сохранены в файл: {filePath}");
     }
 
-    /// <summary>
-    /// Создает пример Excel файла с тестовыми данными
-    /// </summary>
     public void CreateSampleFile(string filePath)
     {
-        // Создаем директорию Data если её нет
         var directory = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
         {
             Directory.CreateDirectory(directory);
         }
 
-        using var package = new ExcelPackage();
-        var worksheet = package.Workbook.Worksheets.Add("Соединения");
+        using var workbook = new XLWorkbook();
+        var worksheet = workbook.Worksheets.Add("Соединения");
 
-        // Заголовки
-        worksheet.Cells[1, 1].Value = "IP Адрес";
-        worksheet.Cells[1, 2].Value = "Порт";
-        worksheet.Cells[1, 3].Value = "Имя хоста";
-        worksheet.Cells[1, 4].Value = "Описание";
+        worksheet.Cell(1, 1).Value = "IP Адрес";
+        worksheet.Cell(1, 2).Value = "Порт";
+        worksheet.Cell(1, 3).Value = "Имя хоста";
+        worksheet.Cell(1, 4).Value = "Описание";
 
-        // Форматирование заголовков
         for (int i = 1; i <= 4; i++)
         {
-            var cell = worksheet.Cells[1, i];
+            var cell = worksheet.Cell(1, i);
             cell.Style.Font.Bold = true;
-            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-            cell.Style.Fill.BackgroundColor.SetColor(Color.LightBlue);
-            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+            cell.Style.Fill.BackgroundColor = XLColor.LightBlue;
+            cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
         }
 
-        // Примеры данных
         var sampleData = new[]
         {
             new { Ip = "8.8.8.8", Port = 53, Host = "dns.google", Desc = "Google DNS" },
@@ -132,21 +100,20 @@ public class ExcelWriter
             var data = sampleData[i];
             var row = i + 2;
             
-            worksheet.Cells[row, 1].Value = data.Ip;
-            worksheet.Cells[row, 2].Value = data.Port;
-            worksheet.Cells[row, 3].Value = data.Host;
-            worksheet.Cells[row, 4].Value = data.Desc;
+            worksheet.Cell(row, 1).Value = data.Ip;
+            worksheet.Cell(row, 2).Value = data.Port;
+            worksheet.Cell(row, 3).Value = data.Host;
+            worksheet.Cell(row, 4).Value = data.Desc;
 
             for (int col = 1; col <= 4; col++)
             {
-                worksheet.Cells[row, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                worksheet.Cell(row, col).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             }
         }
 
-        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+        worksheet.Columns().AdjustToContents();
 
-        var fileInfo = new FileInfo(filePath);
-        package.SaveAs(fileInfo);
+        workbook.SaveAs(filePath);
 
         Console.WriteLine($"✓ Создан пример файла: {filePath}");
     }

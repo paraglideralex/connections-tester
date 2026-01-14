@@ -4,24 +4,15 @@ using ConnectionsTester.Models;
 
 namespace ConnectionsTester.Services;
 
-/// <summary>
-/// Сервис для тестирования соединений
-/// </summary>
 public class ConnectionTester
 {
-    private readonly int _timeoutMs;
+    private readonly int timeoutMs;
 
     public ConnectionTester(int timeoutSeconds = 5)
     {
-        _timeoutMs = timeoutSeconds * 1000;
+        timeoutMs = timeoutSeconds * 1000;
     }
 
-    /// <summary>
-    /// Тестирует список соединений
-    /// </summary>
-    /// <param name="connections">Список соединений для тестирования</param>
-    /// <param name="options">Опции тестирования</param>
-    /// <returns>Список результатов тестирования</returns>
     public async Task<List<TestResult>> TestConnectionsAsync(
         List<ConnectionInfo> connections, 
         TestOptions options)
@@ -36,7 +27,6 @@ public class ConnectionTester
 
         if (options.Parallel)
         {
-            // Параллельное выполнение
             var tasks = connections.SelectMany(conn => GetTestTasks(conn, options))
                                   .ToList();
             
@@ -45,7 +35,6 @@ public class ConnectionTester
         }
         else
         {
-            // Последовательное выполнение
             foreach (var connection in connections)
             {
                 var testTasks = GetTestTasks(connection, options);
@@ -58,7 +47,6 @@ public class ConnectionTester
             }
         }
 
-        // Выводим результаты в параллельном режиме после завершения
         if (options.Parallel)
         {
             foreach (var result in results.OrderBy(r => r.TestTime))
@@ -72,12 +60,8 @@ public class ConnectionTester
         return results;
     }
 
-    /// <summary>
-    /// Получает список задач для тестирования одного соединения
-    /// </summary>
     private IEnumerable<Task<TestResult>> GetTestTasks(ConnectionInfo connection, TestOptions options)
     {
-        // Тестируем по IP адресу
         if (!string.IsNullOrEmpty(connection.IpAddress))
         {
             yield return TestSingleConnectionAsync(
@@ -87,7 +71,6 @@ public class ConnectionTester
                 "IP");
         }
 
-        // Тестируем по имени хоста, если опция включена
         if (options.TestHostNames && !string.IsNullOrEmpty(connection.HostName))
         {
             yield return TestSingleConnectionAsync(
@@ -98,9 +81,6 @@ public class ConnectionTester
         }
     }
 
-    /// <summary>
-    /// Тестирует одно соединение
-    /// </summary>
     private async Task<TestResult> TestSingleConnectionAsync(
         string address, 
         int port, 
@@ -124,7 +104,7 @@ public class ConnectionTester
         {
             using var client = new TcpClient();
             var connectTask = client.ConnectAsync(address, port);
-            var timeoutTask = Task.Delay(_timeoutMs);
+            var timeoutTask = Task.Delay(timeoutMs);
 
             var completedTask = await Task.WhenAny(connectTask, timeoutTask);
 
@@ -161,9 +141,6 @@ public class ConnectionTester
         return result;
     }
 
-    /// <summary>
-    /// Выводит сводную информацию о тестировании
-    /// </summary>
     private void PrintSummary(List<TestResult> results)
     {
         Console.WriteLine($"\n{'=',-60}");
