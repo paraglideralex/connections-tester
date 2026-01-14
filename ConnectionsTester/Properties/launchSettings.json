@@ -1,0 +1,23 @@
+{
+  "profiles": {
+    "ConnectionsTester": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    },
+    "ConnectionsTester (Production)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Production"
+      }
+    },
+    "Create Sample": {
+      "commandName": "Project",
+      "commandLineArgs": "create-sample",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

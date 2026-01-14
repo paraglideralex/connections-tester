@@ -1,35 +1,59 @@
-.vs/
-artifacts/
-publish/
-package/
-public/
-
+# Build results
 [Dd]ebug/
+[Dd]ebugPublic/
 [Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
 [Bb]in/
 [Oo]bj/
+[Ll]og/
+[Ll]ogs/
 
-.temp
-.cache
-.manifest
-msbuild.log
-msbuild.err
-msbuild.wrn
-*.db-shm
-*.db-wal
-*.zip
-*.rar
+# Visual Studio cache/options
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
 
-heading.csv
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
 
-appsettings.Development.json
-appsettings.Production.json
-logs/
-Logs/
-launchSettings.json
-databaseSettings.Development.json
-databaseSettings.Production.json
-testDatabaseSettings.Development.json
+# NuGet Packages
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+*.nuget.props
+*.nuget.targets
 
-/backend/ResultConverter/InputFiles/
-/backend/MergeEngine/InputFiles/
+# Test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+
+# Excel files (results and temp files)
+*-results*.xlsx
+~$*.xlsx
+*.tmp
+
+# Keep sample and input files
+!conn-test.xlsx
+!conn-test-sample.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Rider
+.idea/
+*.sln.iml
